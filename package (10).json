@@ -1,0 +1,68 @@
+
+import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+
+export default function GreenCircleCursor() {
+  const [mousePosition, setMousePosition] = useState({ x: -100, y: -100 });
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const updateMousePosition = (e) => {
+      setMousePosition({ x: e.clientX, y: e.clientY });
+      if (!isVisible) setIsVisible(true);
+    };
+
+    const handleMouseEnter = () => setIsVisible(true);
+    const handleMouseLeave = () => setIsVisible(false);
+
+    window.addEventListener('mousemove', updateMousePosition);
+    document.addEventListener('mouseenter', handleMouseEnter);
+    document.addEventListener('mouseleave', handleMouseLeave);
+    
+    // Hide default cursor globally
+    document.documentElement.style.cursor = 'none';
+    document.body.style.cursor = 'none';
+    
+    // Add style to force hide cursor on all elements
+    const style = document.createElement('style');
+    style.id = 'cursor-style';
+    style.innerHTML = `* { cursor: none !important; }`;
+    document.head.appendChild(style);
+
+    return () => {
+      window.removeEventListener('mousemove', updateMousePosition);
+      document.removeEventListener('mouseenter', handleMouseEnter);
+      document.removeEventListener('mouseleave', handleMouseLeave);
+      
+      // Restore cursor
+      document.documentElement.style.cursor = '';
+      document.body.style.cursor = '';
+      const existingStyle = document.getElementById('cursor-style');
+      if (existingStyle) existingStyle.remove();
+    };
+  }, [isVisible]);
+
+  if (!isVisible) return null;
+
+  return (
+    <motion.div
+      className="fixed top-0 left-0 rounded-full pointer-events-none z-[9999]"
+      style={{
+        width: '12px',
+        height: '12px',
+        backgroundColor: '#00FF00',
+        boxShadow: '0 0 15px 2px #00FF00, 0 0 5px #00FF00',
+        mixBlendMode: 'screen'
+      }}
+      animate={{ 
+        x: mousePosition.x - 6, 
+        y: mousePosition.y - 6 
+      }}
+      transition={{
+        type: "tween",
+        ease: "linear",
+        duration: 0
+      }}
+    />
+  );
+}
